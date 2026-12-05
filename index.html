@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f2">
 <title>Spin Helper</title>
 <style>
 :root{--bg:#f5f5f2;--card:#fff;--text:#1a1a18;--muted:#6b6b66;--line:#dcdcd5;--high:#e8590c;--low:#1c7ed6;--done:#2f9e44;
@@ -37,6 +38,18 @@ h1{font-size:22px;margin:4px 0 16px}
 .step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 button.add{width:100%;margin-bottom:12px;background:transparent;border:2px dashed var(--line);color:var(--muted)}
 #start{position:sticky;bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+html{-webkit-text-size-adjust:100%;overscroll-behavior:none}
+*{-webkit-tap-highlight-color:transparent}
+button,input{touch-action:manipulation}
+button{-webkit-user-select:none;user-select:none}
+.big{flex:1 1 auto;display:flex;align-items:center;justify-content:center;font-size:min(36vw,24vh,170px);font-size:min(36vw,24dvh,170px)}
+.bike{width:min(55vw,22vh,220px);width:min(55vw,22dvh,220px)}
+.ctrls{margin-top:auto}
+.ctrls button{min-height:58px;font-size:18px}
+#pause{flex:2}
+#stop.arm{background:#fff;color:#000}
+@media (max-width:400px){main{padding:12px 12px 24px}.card{padding:12px}.step{gap:2px;padding:3px}.step button{width:38px}.tot{font-size:38px}.rc .g{gap:8px}}
+@media (max-height:600px){main{padding-top:8px}.bike{display:none!important}.info{font-size:15px}.phase{font-size:22px}.bar{margin:12px 0}}
 
 
 label{display:flex;flex-direction:column;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);gap:4px}
@@ -45,7 +58,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:14px 18px
 button.primary{background:var(--text);color:var(--bg);width:100%;font-size:18px}
 button.x{padding:8px 12px;background:transparent;color:var(--muted);font-size:20px;margin-bottom:2px}
 .sum{color:var(--muted);font-size:14px;margin:10px 2px 14px}
-#run{display:none;text-align:center;padding-top:6vh}
+#run{display:none;flex-direction:column;text-align:center;min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 .phase{font-size:28px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .big{font-size:min(38vw,170px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;margin:10px 0}
 .info{font-size:18px;opacity:.9;margin-bottom:6px}
@@ -146,7 +159,8 @@ $("#rest").value=cfg.rest;
 $("#rest").oninput=e=>{cfg.rest=num(e.target.value);save();renderSum()};
 $("#prep").oninput=e=>{cfg.prep=num(e.target.value);save();renderSum()};
 $("#add").onclick=()=>{const l=cfg.rounds[cfg.rounds.length-1]||{high:30,low:30,reps:5};cfg.rounds.push({...l});save();renderRows();renderSum()};
-const BASE=/claude/i.test(location.hostname)||!location.protocol.startsWith("http")?"https://claude.ai/artifact/AQr8JCH5xYKfSQre2gy3Lk":location.origin+location.pathname;
+const DEFAULT_BASE="https://georgeok.github.io/spinning-assistant/";
+const BASE=/^https?:$/.test(location.protocol)?(location.origin+location.pathname).replace(/index\.html$/,""):DEFAULT_BASE;
 const encode=()=>"p-"+[cfg.prep,cfg.rest].concat(...cfg.rounds.map(r=>[r.high,r.low,r.reps])).join("-");
 function decode(t){
   t=String(t||"").replace(/^#/,"").trim();
@@ -181,6 +195,7 @@ function fromHash(){
 }
 window.addEventListener("hashchange",()=>{const h=location.hash;if(applyCode(h,"Program loaded from QR code")){try{localStorage.setItem(KEY+".hash",h)}catch(e){}}});
 renderRows();renderSum();fromHash();wire($("#setup"));
+document.addEventListener("focusin",e=>{const t=e.target;if(t.matches&&t.matches("input[type=number]"))setTimeout(()=>t.select(),0)});
 
 // audio
 let ac=null;
@@ -207,7 +222,7 @@ function build(){
 const label={prep:"Get ready",rest:"Break",high:"Stand high",low:"Stand low"};
 function paint(){
   const st=steps[idx];if(!st)return;
-  document.body.className=(st.ph==="prep"||st.ph==="rest")?"rest":st.ph;
+  document.body.className=(st.ph==="prep"||st.ph==="rest")?"rest":st.ph;tc(document.body.className);
   
   $("#phase").textContent=label[st.ph];
   $("#round").textContent=st.ph==="prep"?"":(st.ph==="rest"?"Up next: round ":"Round ")+(st.ri+1)+" of "+cfg.rounds.length;
@@ -241,7 +256,7 @@ function advance(){
 }
 function finish(){
   clearInterval(timer);running=false;releaseWL();
-  document.body.className="done";
+  document.body.className="done";tc("done");
   $("#phase").textContent="Done";$("#time").textContent="✓";
   $("#round").textContent="Total "+fmt(totalSecs());$("#rep").textContent="";
   $("#fill").style.width="100%";$("#next").textContent="";$("#elapsed").textContent="Elapsed "+fmt(Math.round(spent/1000))+" / "+fmt(totalSecs());
@@ -255,15 +270,18 @@ function begin(){
   steps=build();if(!steps.length)return;
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
   idx=0;spent=0;remain=steps[0].dur*1000;lastSec=-1;
-  $("#setup").style.display="none";$("#run").style.display="block";
+  $("#setup").style.display="none";$("#run").style.display="flex";
   paint();resume();cue(steps[0].ph);
 }
 function stop(){
   clearInterval(timer);running=false;releaseWL();
-  document.body.className="";$("#run").style.display="none";$("#setup").style.display="block";
+  document.body.className="";tc("");$("#run").style.display="none";$("#setup").style.display="block";
 }
 $("#start").onclick=begin;
-$("#stop").onclick=stop;
+const TC={high:"#2f9e44",low:"#e03131",rest:"#1c7ed6",done:"#2f9e44"};
+function tc(c){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[c]||"#f5f5f2"}
+let stopArm=0;
+$("#stop").onclick=()=>{const b=$("#stop");if(stopArm){clearTimeout(stopArm);stopArm=0;b.textContent="Stop";b.classList.remove("arm");stop();return}b.textContent="Tap again";b.classList.add("arm");stopArm=setTimeout(()=>{stopArm=0;b.textContent="Stop";b.classList.remove("arm")},2000)};
 $("#skip").onclick=()=>{if(idx<steps.length&&document.body.className!=="done"){const was=running;advance();if(!was&&idx<steps.length){/* stay paused */clearInterval(timer);running=false}}};
 $("#pause").onclick=()=>{
   if(document.body.className==="done"){begin();return}
