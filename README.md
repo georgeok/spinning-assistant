@@ -1,5 +1,12 @@
-# Spin Helper
- 
+# Spinning Assistant
+ <img width="846" height="648" alt="ss_up" src="https://github.com/user-attachments/assets/d63f4425-dd88-46a4-b43b-16196406de28" />
+ <img width="726" height="473" alt="ss_prep" src="https://github.com/user-attachments/assets/84730fd8-94cf-4c39-bc97-e11202b54886" />
+ <img width="766" height="613" alt="ss_down" src="https://github.com/user-attachments/assets/3c96440f-dffa-4111-a72a-9833d99dc9a6" />
+ <img width="552" height="662" alt="ss_schedule" src="https://github.com/user-attachments/assets/5be5d7ae-0fa6-4601-b77b-d8782d1a3b0e" />
+
+
+
+
 A single-file interval timer for spinning and cycling workouts. You set how long to stand up (high) and sit down (low), how many reps per round, and the break between rounds. The app tells you when to switch with colors, an animated bike, and distinct beeps, so you don't have to watch the screen.
  
 No build step, no backend, no account. It's one HTML file: `spin-helper.html`.
