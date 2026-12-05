@@ -18,10 +18,27 @@ body.rest{background:#1c7ed6;color:#fff}
 body.done{background:var(--done);color:#fff}
 main{max-width:480px;margin:0 auto;padding:20px 16px 32px}
 h1{font-size:22px;margin:4px 0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;color:var(--text)}
-.row{display:grid;grid-template-columns:auto 1fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:10px}
-.row:last-child{margin-bottom:0}
-.n{font-weight:700;color:var(--muted);padding-bottom:10px;min-width:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;color:var(--text)}
+.hero{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}
+.tot{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.strip{display:flex;gap:1px;height:12px;border-radius:6px;overflow:hidden;margin-bottom:16px;background:var(--line)}
+.strip i{display:block;min-width:1px}
+.strip .high{background:#2f9e44}.strip .low{background:#e03131}.strip .rest,.strip .prep{background:#1c7ed6}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rc{border-left:6px solid #2f9e44;padding-top:12px}
+.rc .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
+.rc .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld.full{grid-column:1/-1}
+.fld>span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-bottom:4px}
+.fld.hi>span{color:#2f9e44}.fld.lo>span{color:#e03131}.fld.re>span{color:#1c7ed6}.fld.mu>span{color:var(--muted)}
+.step{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:14px;padding:4px}
+.step button{width:44px;height:44px;padding:0;font-size:22px;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--text)}
+.step input{flex:1;min-width:0;text-align:center;border:0;background:transparent;font-weight:700;font-size:20px;padding:0;-moz-appearance:textfield}
+.step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+button.add{width:100%;margin-bottom:12px;background:transparent;border:2px dashed var(--line);color:var(--muted)}
+#start{position:sticky;bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+
+
 label{display:flex;flex-direction:column;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);gap:4px}
 input{width:100%;font-size:18px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-family:inherit}
 button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:14px 18px;font-weight:600;color:var(--text);background:var(--line)}
@@ -55,12 +72,16 @@ body.high #bikeUp,body.low #bikeDown{display:block}
 <section id="setup">
   <h1>Spin Helper</h1>
   <div class="sum" id="msg" style="margin-top:-8px"></div>
+  <div class="hero"><div><div class="tot" id="tot">0:00</div><div class="sum" id="meta" style="margin:4px 0 0"></div></div></div>
+  <div class="strip" id="strip"></div>
   <div class="card">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px"><label>Get ready (s)<input id="prep" type="number" min="0" inputmode="numeric" value="5"></label><label>Break between rounds (s)<input id="rest" type="number" min="0" inputmode="numeric" value="60"></label></div>
-    <div id="rows"></div>
+    <div class="set"><div class="fld mu"><span>Get ready (s)</span><div class="step"><button type="button" data-d="-5">−</button><input id="prep" type="number" min="0" inputmode="numeric" value="5"><button type="button" data-d="5">+</button></div></div><div class="fld re"><span>Break (s)</span><div class="step"><button type="button" data-d="-15">−</button><input id="rest" type="number" min="0" inputmode="numeric" value="60"><button type="button" data-d="15">+</button></div></div></div>
+    </div>
+  <div id="rows"></div>
+  <div>
   </div>
-  <button id="add" style="width:100%;margin-bottom:6px">+ Add round</button>
-  <div class="sum" id="sum"></div>
+  <button id="add" class="add">+ Add round</button>
+  
   <button id="share" style="width:100%;margin-bottom:10px">Share program (QR)</button>
   <div class="card" id="sharebox" style="display:none;text-align:center">
     <div id="qr" style="background:#fff;border-radius:10px;padding:8px;max-width:260px;margin:0 auto"></div>
@@ -100,17 +121,24 @@ const num=v=>Math.max(0,Math.floor(+v||0));
 const fmt=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
 
 function totalSecs(){return cfg.prep+cfg.rest*Math.max(0,cfg.rounds.length-1)+cfg.rounds.reduce((a,r)=>a+(r.high+r.low)*r.reps,0)}
-function renderSum(){$("#sum").textContent="Total time "+fmt(totalSecs())+" · "+cfg.rounds.length+" round"+(cfg.rounds.length>1?"s":"")}
+function renderSum(){
+  $("#tot").textContent=fmt(totalSecs());
+  const n=cfg.rounds.length,reps=cfg.rounds.reduce((a,r)=>a+r.reps,0);
+  $("#meta").textContent=n+" round"+(n>1?"s":"")+" · "+reps+" reps";
+  $("#strip").innerHTML=build().map(s=>'<i class="'+s.ph+'" style="flex:'+s.dur+'"></i>').join("");
+}
+const fld=(k,v,s,lab,cls)=>`<div class="fld ${cls}"><span>${lab}</span><div class="step"><button type="button" data-d="-${s}">−</button><input type="number" min="0" inputmode="numeric" data-k="${k}" value="${v}"><button type="button" data-d="${s}">+</button></div></div>`;
+function wire(root){root.querySelectorAll(".step button").forEach(b=>b.onclick=()=>{const i=b.parentNode.querySelector("input");i.value=Math.min(9999,Math.max(0,num(i.value)+ +b.dataset.d));i.dispatchEvent(new Event("input"))})}
 function renderRows(){
   const el=$("#rows");el.innerHTML="";
   cfg.rounds.forEach((r,i)=>{
-    const d=document.createElement("div");d.className="row";
-    d.innerHTML='<div class="n">'+(i+1)+'</div>'+
-    ['high','low','reps'].map(k=>'<label>'+(k==='reps'?'Reps':'Stand '+k)+'<input type="number" min="0" inputmode="numeric" data-k="'+k+'" value="'+r[k]+'"></label>').join('')+
-    '<button class="x" aria-label="Remove round">×</button>';
+    const d=document.createElement("div");d.className="card rc";
+    d.innerHTML='<div class="hd"><span>Round '+(i+1)+'</span><button class="x" aria-label="Remove round">×</button></div><div class="g">'+
+    fld('high',r.high,5,'Stand high','hi')+fld('low',r.low,5,'Stand low','lo')+fld('reps',r.reps,1,'Reps','mu full')+
+    '</div>';
     d.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{r[inp.dataset.k]=num(inp.value);save();renderSum()});
     d.querySelector(".x").onclick=()=>{if(cfg.rounds.length>1){cfg.rounds.splice(i,1);save();renderRows();renderSum()}};
-    el.appendChild(d);
+    wire(d);el.appendChild(d);
   });
 }
 $("#prep").value=cfg.prep;
@@ -118,7 +146,7 @@ $("#rest").value=cfg.rest;
 $("#rest").oninput=e=>{cfg.rest=num(e.target.value);save();renderSum()};
 $("#prep").oninput=e=>{cfg.prep=num(e.target.value);save();renderSum()};
 $("#add").onclick=()=>{const l=cfg.rounds[cfg.rounds.length-1]||{high:30,low:30,reps:5};cfg.rounds.push({...l});save();renderRows();renderSum()};
-const BASE= const BASE=location.protocol.startsWith("http") ? location.origin+location.pathname : "https://georgeok.github.io/spinning-assistant/";
+const BASE=/claude/i.test(location.hostname)||!location.protocol.startsWith("http")?"https://claude.ai/artifact/AQr8JCH5xYKfSQre2gy3Lk":location.origin+location.pathname;
 const encode=()=>"p-"+[cfg.prep,cfg.rest].concat(...cfg.rounds.map(r=>[r.high,r.low,r.reps])).join("-");
 function decode(t){
   t=String(t||"").replace(/^#/,"").trim();
@@ -152,7 +180,7 @@ function fromHash(){
   if(applyCode(h,"Program loaded from QR code")){try{localStorage.setItem(KEY+".hash",h)}catch(e){}}
 }
 window.addEventListener("hashchange",()=>{const h=location.hash;if(applyCode(h,"Program loaded from QR code")){try{localStorage.setItem(KEY+".hash",h)}catch(e){}}});
-renderRows();renderSum();fromHash();
+renderRows();renderSum();fromHash();wire($("#setup"));
 
 // audio
 let ac=null;
