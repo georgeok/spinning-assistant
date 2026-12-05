@@ -120,7 +120,6 @@ label{display:flex;flex-direction:column;font-size:11px;text-transform:uppercase
 .ctrls button{flex:1;min-height:54px;font-size:14px;background:#ffffff12;border:1px solid #ffffff20;color:#fff;border-radius:14px}
 #pause{flex:2;background:var(--lime);color:var(--lime-ink);border-color:var(--lime);font-weight:850}
 #stop{color:#ffaaa3}
-#stop.arm{background:#fff;color:#111}
 .next{color:#a7b0a4;font-size:12px;margin-top:18px;min-height:20px}
 #bikeUp,#bikeDown{display:none;width:min(52vw,210px);height:auto;margin:22px auto 4px;stroke:var(--lime);fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 body.high #bikeUp,body.low #bikeDown{display:block}
@@ -353,7 +352,6 @@ const translations={
     done:"Done",
     complete:"Complete",
     restart:"Restart",
-    tapAgain:"Tap again",
     resume:"Resume",
   },
   el:{
@@ -410,7 +408,6 @@ const translations={
     done:"Τέλος",
     complete:"Ολοκληρώθηκε",
     restart:"Από την αρχή",
-    tapAgain:"Πάτησε ξανά",
     resume:"Συνέχεια",
   },
 };
@@ -671,8 +668,7 @@ function stop(){
 $("#start").onclick=begin;
 const TC={high:"#1d2a0c",low:"#351719",rest:"#10243b",done:"#17351d"};
 function tc(c){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[c]||"#101310"}
-let stopArm=0;
-$("#stop").onclick=()=>{const b=$("#stop");if(stopArm){clearTimeout(stopArm);stopArm=0;b.textContent=t.stop;b.classList.remove("arm");stop();return}b.textContent=t.tapAgain;b.classList.add("arm");stopArm=setTimeout(()=>{stopArm=0;b.textContent=t.stop;b.classList.remove("arm")},2000)};
+$("#stop").onclick=stop;
 $("#skip").onclick=()=>{if(idx<steps.length&&document.body.className!=="done"){const was=running;advance();if(!was&&idx<steps.length){/* stay paused */clearInterval(timer);running=false}}};
 $("#pause").onclick=()=>{
   if(document.body.className==="done"){begin();return}
