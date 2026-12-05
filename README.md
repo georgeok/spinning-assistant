@@ -38,6 +38,7 @@ No build step, no backend, no account. It's one HTML file: `spin-helper.html`.
 - **Controls:** pause/resume, skip the current interval, stop and go back to setup.
 - **Share a program by QR code.** A coach builds the program, shows the QR code, and you scan it with your phone camera to open the app with everything pre-filled.
 - **Saves your settings** in the browser, so they're there next time.
+- **Greek and English.** The app uses Greek when your browser's primary language is Greek and English for all other languages.
  
 ## The visual and audio cues
  
@@ -63,10 +64,10 @@ On an iPhone, the silent switch can mute web audio. Turn it off or raise the vol
 ## Sharing a program with a QR code
  
 1. Build the program on the setup screen.
-2. Press **Share program (QR)**. A QR code and a short code appear, and they update as you edit.
+2. The QR code is visible below the rounds and updates as you edit.
 3. The other person scans the QR code with their phone camera. The app opens with the same program loaded.
  
-You can also press **Copy link** and send the link, or send the short code and have them paste it into **Load program code**. That's the fallback if a scan doesn't pre-fill the settings.
+Press **Share workout** to open your device's share menu or copy the link to your clipboard.
  
 ### Code format
  
