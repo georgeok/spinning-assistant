@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spin Helper</title>
+<style>
+:root{--bg:#f5f5f2;--card:#fff;--text:#1a1a18;--muted:#6b6b66;--line:#dcdcd5;--high:#e8590c;--low:#1c7ed6;--done:#2f9e44;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#1f1f1d;--text:#f0f0ec;--muted:#9a9a93;--line:#34342f;--high:#ff8a4c;--low:#5aa9f5;--done:#51cf66;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141413;--card:#1f1f1d;--text:#f0f0ec;--muted:#9a9a93;--line:#34342f;--high:#ff8a4c;--low:#5aa9f5;--done:#51cf66;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100%;transition:background .25s}
+body.high{background:#2f9e44;color:#fff}
+body.low{background:#e03131;color:#fff}
+body.rest{background:#1c7ed6;color:#fff}
+body.done{background:var(--done);color:#fff}
+main{max-width:480px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:22px;margin:4px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;color:var(--text)}
+.row{display:grid;grid-template-columns:auto 1fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:10px}
+.row:last-child{margin-bottom:0}
+.n{font-weight:700;color:var(--muted);padding-bottom:10px;min-width:20px}
+label{display:flex;flex-direction:column;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);gap:4px}
+input{width:100%;font-size:18px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-family:inherit}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:14px 18px;font-weight:600;color:var(--text);background:var(--line)}
+button.primary{background:var(--text);color:var(--bg);width:100%;font-size:18px}
+button.x{padding:8px 12px;background:transparent;color:var(--muted);font-size:20px;margin-bottom:2px}
+.sum{color:var(--muted);font-size:14px;margin:10px 2px 14px}
+#run{display:none;text-align:center;padding-top:6vh}
+.phase{font-size:28px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.big{font-size:min(38vw,170px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;margin:10px 0}
+.info{font-size:18px;opacity:.9;margin-bottom:6px}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.3);margin:22px 0;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:#fff}
+.ctrls{display:flex;gap:10px}
+.ctrls button{flex:1;background:rgba(255,255,255,.22);color:#fff}
+.next{opacity:.85;font-size:15px;margin-top:18px;min-height:20px}
+#elapsed{font-weight:700;font-variant-numeric:tabular-nums}
+.bike{display:none;width:min(55vw,220px);height:auto;margin:0 auto 6px;stroke:#fff;fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+body.high #bikeUp,body.low #bikeDown{display:block}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin .45s linear infinite}
+.ground{stroke-width:3;stroke-dasharray:10 14;opacity:.6;animation:road .35s linear infinite}
+#wheelie{transform-origin:60px 112px;animation:pop 1.2s ease-in-out infinite}
+#aero{animation:bob .5s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes road{to{stroke-dashoffset:24}}
+@keyframes pop{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(-30deg)}}
+@keyframes bob{50%{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<main>
+<section id="setup">
+  <h1>Spin Helper</h1>
+  <div class="sum" id="msg" style="margin-top:-8px"></div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px"><label>Get ready (s)<input id="prep" type="number" min="0" inputmode="numeric" value="5"></label><label>Break between rounds (s)<input id="rest" type="number" min="0" inputmode="numeric" value="60"></label></div>
+    <div id="rows"></div>
+  </div>
+  <button id="add" style="width:100%;margin-bottom:6px">+ Add round</button>
+  <div class="sum" id="sum"></div>
+  <button id="share" style="width:100%;margin-bottom:10px">Share program (QR)</button>
+  <div class="card" id="sharebox" style="display:none;text-align:center">
+    <div id="qr" style="background:#fff;border-radius:10px;padding:8px;max-width:260px;margin:0 auto"></div>
+    <div class="sum" id="code" style="word-break:break-all"></div>
+    <button id="copy" style="width:100%">Copy link</button>
+  </div>
+  <div class="card"><label>Load program code<input id="load" type="text" placeholder="p-5-60-30-30-6-20-40-4"></label><button id="loadbtn" style="width:100%;margin-top:8px">Load</button></div>
+  <button class="primary" id="start">Start</button>
+</section>
+
+<section id="run">
+  <svg id="bikeUp" class="bike" viewBox="0 0 240 125" aria-hidden="true"><line class="ground" x1="0" y1="114" x2="240" y2="114"/><g id="wheelie"><g class="spin"><circle cx="60" cy="90" r="22"/><path d="M60 68V112M38 90H82" stroke-width="2"/></g><g class="spin"><circle cx="170" cy="90" r="22"/><path d="M170 68V112M148 90H192" stroke-width="2"/></g><path d="M60 90L105 92L95 58L60 90M95 58L150 55L105 92M150 55L170 90M150 55V45L160 43M88 56H102"/><path d="M112 92L108 70L98 48L90 22M90 24L128 38L156 44"/><circle cx="86" cy="11" r="8"/></g></svg>
+  <svg id="bikeDown" class="bike" viewBox="0 0 240 125" aria-hidden="true"><line class="ground" x1="0" y1="114" x2="240" y2="114"/><g id="aero"><g class="spin"><circle cx="60" cy="90" r="22"/><path d="M60 68V112M38 90H82" stroke-width="2"/></g><g class="spin"><circle cx="170" cy="90" r="22"/><path d="M170 68V112M148 90H192" stroke-width="2"/></g><path d="M60 90L105 92L95 58L60 90M95 58L150 55L105 92M150 55L170 90M150 55L160 53Q170 53 170 62Q170 68 162 68M88 56H102"/><path d="M110 92L113 72L94 52L138 44L158 55"/><circle cx="148" cy="38" r="8"/></g></svg>
+  <div class="phase" id="phase"></div>
+  <div class="big" id="time">0</div>
+  <div class="info" id="round"></div>
+  <div class="info" id="rep"></div>
+  <div class="info" id="elapsed"></div>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="ctrls">
+    <button id="pause">Pause</button>
+    <button id="skip">Skip</button>
+    <button id="stop">Stop</button>
+  </div>
+  <div class="next" id="next"></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const KEY="spinhelper.v1";
+let cfg={prep:5,rounds:[{high:30,low:30,reps:6},{high:20,low:40,reps:4}]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.rounds)&&s.rounds.length)cfg=s}catch(e){}
+if(typeof cfg.rest!=="number")cfg.rest=60;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}updateShare()};
+const num=v=>Math.max(0,Math.floor(+v||0));
+const fmt=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+
+function totalSecs(){return cfg.prep+cfg.rest*Math.max(0,cfg.rounds.length-1)+cfg.rounds.reduce((a,r)=>a+(r.high+r.low)*r.reps,0)}
+function renderSum(){$("#sum").textContent="Total time "+fmt(totalSecs())+" · "+cfg.rounds.length+" round"+(cfg.rounds.length>1?"s":"")}
+function renderRows(){
+  const el=$("#rows");el.innerHTML="";
+  cfg.rounds.forEach((r,i)=>{
+    const d=document.createElement("div");d.className="row";
+    d.innerHTML='<div class="n">'+(i+1)+'</div>'+
+    ['high','low','reps'].map(k=>'<label>'+(k==='reps'?'Reps':'Stand '+k)+'<input type="number" min="0" inputmode="numeric" data-k="'+k+'" value="'+r[k]+'"></label>').join('')+
+    '<button class="x" aria-label="Remove round">×</button>';
+    d.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{r[inp.dataset.k]=num(inp.value);save();renderSum()});
+    d.querySelector(".x").onclick=()=>{if(cfg.rounds.length>1){cfg.rounds.splice(i,1);save();renderRows();renderSum()}};
+    el.appendChild(d);
+  });
+}
+$("#prep").value=cfg.prep;
+$("#rest").value=cfg.rest;
+$("#rest").oninput=e=>{cfg.rest=num(e.target.value);save();renderSum()};
+$("#prep").oninput=e=>{cfg.prep=num(e.target.value);save();renderSum()};
+$("#add").onclick=()=>{const l=cfg.rounds[cfg.rounds.length-1]||{high:30,low:30,reps:5};cfg.rounds.push({...l});save();renderRows();renderSum()};
+const BASE="https://claude.ai/artifact/AQr8JCH5xYKfSQre2gy3Lk";
+const encode=()=>"p-"+[cfg.prep,cfg.rest].concat(...cfg.rounds.map(r=>[r.high,r.low,r.reps])).join("-");
+function decode(t){
+  t=String(t||"").replace(/^#/,"").trim();
+  const a=t.split("-");
+  if(a[0]!=="p")return null;
+  const n=a.slice(1).map(x=>/^\d{1,4}$/.test(x)?+x:NaN);
+  if(n.length<5||(n.length-2)%3||n.some(isNaN))return null;
+  const rounds=[];for(let i=2;i<n.length;i+=3)rounds.push({high:n[i],low:n[i+1],reps:n[i+2]});
+  return {prep:n[0],rest:n[1],rounds};
+}
+function applyCode(t,note){
+  const c=decode(t);if(!c)return false;
+  cfg=c;save();
+  $("#prep").value=cfg.prep;$("#rest").value=cfg.rest;renderRows();renderSum();
+  $("#msg").textContent=note;return true;
+}
+function updateShare(){
+  const b=$("#sharebox");if(!b||b.style.display==="none")return;
+  const code=encode(),url=BASE+"#"+code;
+  try{const q=qrcode(0,"M");q.addData(url);q.make();$("#qr").innerHTML=q.createSvgTag(4,2)}catch(e){$("#qr").textContent="QR unavailable"}
+  $("#code").textContent=code;
+  b.dataset.url=url;
+}
+$("#share").onclick=()=>{const b=$("#sharebox");b.style.display=b.style.display==="none"?"block":"none";updateShare()};
+$("#copy").onclick=async()=>{const u=$("#sharebox").dataset.url;try{await navigator.clipboard.writeText(u);$("#copy").textContent="Copied"}catch(e){$("#copy").textContent="Copy failed"}setTimeout(()=>$("#copy").textContent="Copy link",1500)};
+$("#loadbtn").onclick=()=>{const v=$("#load").value,m=v.indexOf("#");if(!applyCode(m>=0?v.slice(m+1):v,"Program loaded"))$("#msg").textContent="That code is not valid"};
+function fromHash(){
+  const h=location.hash;if(!h||h.length<3)return;
+  let last=null;try{last=localStorage.getItem(KEY+".hash")}catch(e){}
+  if(h===last)return;
+  if(applyCode(h,"Program loaded from QR code")){try{localStorage.setItem(KEY+".hash",h)}catch(e){}}
+}
+window.addEventListener("hashchange",()=>{const h=location.hash;if(applyCode(h,"Program loaded from QR code")){try{localStorage.setItem(KEY+".hash",h)}catch(e){}}});
+renderRows();renderSum();fromHash();
+
+// audio
+let ac=null;
+function beep(f,d,v){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);
+  const t=ac.currentTime;g.gain.setValueAtTime(v||.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function cue(ph){
+  const seq={high:[[600,.15],[800,.15],[1050,.3]],low:[[1050,.15],[800,.15],[550,.3]],rest:[[700,.5],[700,.5]],prep:[[520,.2]]}[ph]||[];
+  let t=0;seq.forEach(([f,d])=>{setTimeout(()=>beep(f,d,.4),t);t+=d*1000+60});
+  buzz(ph==="high"?[200]:ph==="low"?[100,60,100]:[400]);
+}
+
+// run
+let steps=[],idx=0,remain=0,endAt=0,timer=null,running=false,lastSec=-1,wl=null,spent=0;
+function build(){
+  const s=[];
+  if(cfg.prep>0)s.push({ph:"prep",dur:cfg.prep});
+  cfg.rounds.forEach((r,ri)=>{if(ri>0&&cfg.rest>0)s.push({ph:"rest",dur:cfg.rest,ri});for(let k=1;k<=r.reps;k++){
+    if(r.high>0)s.push({ph:"high",dur:r.high,ri,k,reps:r.reps});
+    if(r.low>0)s.push({ph:"low",dur:r.low,ri,k,reps:r.reps});
+  }});
+  return s;
+}
+const label={prep:"Get ready",rest:"Break",high:"Stand high",low:"Stand low"};
+function paint(){
+  const st=steps[idx];if(!st)return;
+  document.body.className=(st.ph==="prep"||st.ph==="rest")?"rest":st.ph;
+  
+  $("#phase").textContent=label[st.ph];
+  $("#round").textContent=st.ph==="prep"?"":(st.ph==="rest"?"Up next: round ":"Round ")+(st.ri+1)+" of "+cfg.rounds.length;
+  $("#rep").textContent=(st.ph==="prep"||st.ph==="rest")?"":"Rep "+st.k+" of "+st.reps;
+  const n=steps[idx+1];
+  $("#next").textContent=n?"Next: "+label[n.ph]+" · "+n.dur+"s":"Last interval";
+  tickUI();
+}
+function tickUI(){
+  const st=steps[idx];if(!st)return;
+  $("#time").textContent=Math.ceil(remain/1000);
+  let el=spent+st.dur*1000-remain,tot=0;steps.forEach(s=>{tot+=s.dur});
+  $("#elapsed").textContent="Elapsed "+fmt(Math.max(0,Math.floor(el/1000)))+" / "+fmt(tot);
+  $("#fill").style.width=(100-remain/(st.dur*10))+"%";
+}
+function tick(){
+  remain=endAt-performance.now();
+  if(remain<=0){advance();return}
+  const s=Math.ceil(remain/1000);
+  if(s!==lastSec){lastSec=s;if(s<=3){beep(660,.12)}}
+  tickUI();
+}
+function advance(){
+  if(steps[idx])spent+=steps[idx].dur*1000-Math.max(0,remain);
+  idx++;
+  if(idx>=steps.length){finish();return}
+  remain=steps[idx].dur*1000;endAt=performance.now()+remain;lastSec=-1;
+  const ph=steps[idx].ph;
+  cue(ph);
+  paint();
+}
+function finish(){
+  clearInterval(timer);running=false;releaseWL();
+  document.body.className="done";
+  $("#phase").textContent="Done";$("#time").textContent="✓";
+  $("#round").textContent="Total "+fmt(totalSecs());$("#rep").textContent="";
+  $("#fill").style.width="100%";$("#next").textContent="";$("#elapsed").textContent="Elapsed "+fmt(Math.round(spent/1000))+" / "+fmt(totalSecs());
+  $("#pause").textContent="Restart";
+  [0,200,400].forEach(d=>setTimeout(()=>beep(1040,.25,.35),d));buzz([300,100,300]);
+}
+async function getWL(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(e){}}
+function releaseWL(){try{wl&&wl.release()}catch(e){}wl=null}
+function resume(){endAt=performance.now()+remain;running=true;clearInterval(timer);timer=setInterval(tick,100);$("#pause").textContent="Pause";getWL()}
+function begin(){
+  steps=build();if(!steps.length)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  idx=0;spent=0;remain=steps[0].dur*1000;lastSec=-1;
+  $("#setup").style.display="none";$("#run").style.display="block";
+  paint();resume();cue(steps[0].ph);
+}
+function stop(){
+  clearInterval(timer);running=false;releaseWL();
+  document.body.className="";$("#run").style.display="none";$("#setup").style.display="block";
+}
+$("#start").onclick=begin;
+$("#stop").onclick=stop;
+$("#skip").onclick=()=>{if(idx<steps.length&&document.body.className!=="done"){const was=running;advance();if(!was&&idx<steps.length){/* stay paused */clearInterval(timer);running=false}}};
+$("#pause").onclick=()=>{
+  if(document.body.className==="done"){begin();return}
+  if(running){clearInterval(timer);remain=endAt-performance.now();running=false;$("#pause").textContent="Resume";releaseWL()}
+  else resume();
+};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&running)getWL()});
+</script>
+</body>
+</html>
