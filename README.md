@@ -2,16 +2,19 @@
 <table>
   <tr>
     <td align="center">
-     <img width="250" alt="ss_schedule" src="https://github.com/user-attachments/assets/5be5d7ae-0fa6-4601-b77b-d8782d1a3b0e" />
+      <img height="450" alt="ss_prep" src="https://github.com/user-attachments/assets/e8f14522-c803-4de9-8e50-e04aacde4078" />
     </td>
     <td align="center">
-     <img width="250" alt="ss_up" src="https://github.com/user-attachments/assets/d63f4425-dd88-46a4-b43b-16196406de28" />
+     <img height="450" alt="ss_ready" src="https://github.com/user-attachments/assets/405bbf9d-1dfa-4cd3-99de-0d639790f95a" />
+    </td>
+    <td align="center">
+     <img height="450" alt="ss_up" src="https://github.com/user-attachments/assets/437ada6d-23a8-4fca-a650-ab49df112646" />
     </td>
    <td align="center">
-     <img width="250" alt="ss_prep" src="https://github.com/user-attachments/assets/84730fd8-94cf-4c39-bc97-e11202b54886" />
+     <img height="450" alt="ss_down" src="https://github.com/user-attachments/assets/31f20d81-b588-449b-8806-761d87ee81da" />
     </td>
-    <td align="center">
-     <img width="250" alt="ss_down" src="https://github.com/user-attachments/assets/3c96440f-dffa-4111-a72a-9833d99dc9a6" />
+    <td>
+     <img height="450" alt="ss_complete" src="https://github.com/user-attachments/assets/7f987511-ce05-429e-9688-25df69d29b22" />
     </td>
   </tr>
   <tr>
