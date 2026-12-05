@@ -99,7 +99,7 @@ body.high #bikeUp,body.low #bikeDown{display:block}
   <div class="card" id="sharebox" style="display:none;text-align:center">
     <div id="qr" style="background:#fff;border-radius:10px;padding:8px;max-width:260px;margin:0 auto"></div>
     <div class="sum" id="code" style="word-break:break-all"></div>
-    <button id="copy" style="width:100%">Copy link</button>
+    <button id="copy" style="width:100%">Share link</button>
   </div>
   <div class="card"><label>Load program code<input id="load" type="text" placeholder="p-5-60-30-30-6-20-40-4"></label><button id="loadbtn" style="width:100%;margin-top:8px">Load</button></div>
   <button class="primary" id="start">Start</button>
@@ -185,7 +185,15 @@ function updateShare(){
   b.dataset.url=url;
 }
 $("#share").onclick=()=>{const b=$("#sharebox");b.style.display=b.style.display==="none"?"block":"none";updateShare()};
-$("#copy").onclick=async()=>{const u=$("#sharebox").dataset.url;try{await navigator.clipboard.writeText(u);$("#copy").textContent="Copied"}catch(e){$("#copy").textContent="Copy failed"}setTimeout(()=>$("#copy").textContent="Copy link",1500)};
+$("#copy").onclick=async()=>{
+  const b=$("#copy"),u=$("#sharebox").dataset.url,label="Share link";
+  const done=t=>{b.textContent=t;setTimeout(()=>b.textContent=label,1800)};
+  if(navigator.share){
+    try{await navigator.share({title:"Spin Helper program",text:"Spinning program ("+fmt(totalSecs())+"). Open the link to load it:",url:u});return}
+    catch(e){if(e&&e.name==="AbortError")return}
+  }
+  try{await navigator.clipboard.writeText(u);done("Link copied")}catch(e){done("Copy failed")}
+};
 $("#loadbtn").onclick=()=>{const v=$("#load").value,m=v.indexOf("#");if(!applyCode(m>=0?v.slice(m+1):v,"Program loaded"))$("#msg").textContent="That code is not valid"};
 function fromHash(){
   const h=location.hash;if(!h||h.length<3)return;
