@@ -30,8 +30,7 @@ main{width:min(100%,560px);margin:0 auto;padding:24px 20px calc(34px + env(safe-
 .brandcopy p{margin:0;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.19em}
 .top-pill{margin-left:auto;border:1px solid #3c4938;border-radius:999px;padding:7px 10px;
  color:var(--lime);font-size:10px;font-weight:800;letter-spacing:.1em}
-.hero{display:flex;align-items:flex-end;justify-content:space-between;margin:0 2px 14px;padding:0 2px}
-.hero:before{content:"TOTAL DURATION";position:absolute;transform:translateY(-56px);color:var(--muted);
+.hero:before{content:"TOTAL DURATION";position:relative;transform:translateY(-56px);color:var(--muted);
  font-size:10px;font-weight:800;letter-spacing:.16em}
 .tot{font-size:clamp(54px,13vw,76px);font-weight:780;line-height:.98;letter-spacing:-.065em;font-variant-numeric:tabular-nums}
 .sum{color:var(--muted);font-size:13px;line-height:1.45;margin:8px 2px 14px}
@@ -205,7 +204,8 @@ body.done .flag{animation:flagpop .5s ease 2}
 .trail-bar{width:8px;height:100%;border-radius:99px;overflow:hidden;display:flex;flex-direction:column-reverse;gap:1px;-webkit-mask-image:linear-gradient(to top,#000 var(--p),#0000004d var(--p));mask-image:linear-gradient(to top,#000 var(--p),#0000004d var(--p))}
 .trail-bar i{display:block;min-height:1px;border-radius:99px}
 .trail-bar .high{background:#c3f36b}.trail-bar .low{background:#ff8279}.trail-bar .rest,.trail-bar .prep{background:#83baff}
-.rider{position:absolute;left:50%;bottom:var(--p);width:22px;height:36px;transform:translate(-50%,50%);color:#fff;filter:drop-shadow(0 2px 6px #0006)}
+.rider{position:absolute;left:50%;bottom:var(--p);width:50px;height:29px;transform:translate(-50%,50%) rotate(-90deg);color:#fff;filter:drop-shadow(0 2px 6px #0006);overflow:visible}
+.rider .wheel{transform-box:fill-box;transform-origin:center;animation:spin .6s linear infinite}
 @media(max-width:400px){#run{padding-right:50px}#run>.trail{right:6px;width:32px}}
 </style>
 </head>
@@ -259,7 +259,7 @@ body.done .flag{animation:flagpop .5s ease 2}
   <div class="next" id="next"></div>
   <div class="trail" id="trail" aria-hidden="true">
     <svg class="flag" viewBox="0 0 28 28"><path d="M5 3V26" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><rect x="7" y="4" width="18" height="12" fill="#fff"/><g fill="#111"><rect x="7" y="4" width="6" height="4"/><rect x="19" y="4" width="6" height="4"/><rect x="13" y="8" width="6" height="4"/><rect x="7" y="12" width="6" height="4"/><rect x="19" y="12" width="6" height="4"/></g></svg>
-    <div class="trail-track"><div class="trail-bar" id="trailBar"></div><svg class="rider" viewBox="0 0 24 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><ellipse cx="12" cy="8" rx="3" ry="7"/><ellipse cx="12" cy="32" rx="3" ry="7"/><path d="M12 14V26M5 15H19"/><circle cx="12" cy="21" r="5" fill="currentColor"/></svg></div>
+    <div class="trail-track"><div class="trail-bar" id="trailBar"></div><svg class="rider" viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g class="wheel" stroke-width="3.5"><circle cx="24" cy="48" r="16"/><path d="M24 34V62M10 48H38" stroke-width="1.5"/></g><g class="wheel" stroke-width="3.5"><circle cx="96" cy="48" r="16"/><path d="M96 34V62M82 48H110" stroke-width="1.5"/></g><path stroke-width="4" d="M24 48L46 24L54 48L24 48M46 24L84 26L54 48M85 27L96 48M40 21H53M84 26L88 21Q97 20 97 29M54 48L58 57"/><path stroke-width="5" d="M44 22L58 35L55 52M44 22L76 15L90 23"/><circle cx="82" cy="10" r="6" fill="currentColor" stroke="none"/></svg></div>
   </div>
 </section>
 </main>
