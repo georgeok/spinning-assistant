@@ -118,7 +118,7 @@ $("#rest").value=cfg.rest;
 $("#rest").oninput=e=>{cfg.rest=num(e.target.value);save();renderSum()};
 $("#prep").oninput=e=>{cfg.prep=num(e.target.value);save();renderSum()};
 $("#add").onclick=()=>{const l=cfg.rounds[cfg.rounds.length-1]||{high:30,low:30,reps:5};cfg.rounds.push({...l});save();renderRows();renderSum()};
-const BASE="https://georgeok.github.io/spinning-assistant/";
+const BASE= const BASE=location.protocol.startsWith("http") ? location.origin+location.pathname : "https://georgeok.github.io/spinning-assistant/";
 const encode=()=>"p-"+[cfg.prep,cfg.rest].concat(...cfg.rounds.map(r=>[r.high,r.low,r.reps])).join("-");
 function decode(t){
   t=String(t||"").replace(/^#/,"").trim();
