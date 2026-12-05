@@ -60,6 +60,8 @@ On an iPhone, the silent switch can mute web audio. Turn it off or raise the vol
 2. Set the get-ready time and the break length at the top.
 3. Edit the first round (high seconds, low seconds, reps). Use **Add round** to add more. A new round copies the previous one, so you only change what's different. Use **×** to remove a round.
 4. Press **Start**.
+
+Open **Saved workouts**, enter a name, and choose **Save** to keep a copy of the current workout. Select a saved name to load it into the builder. Save again under the same name to update it, or use a new name to keep a variation. Saved workouts stay in this browser on this device. Clearing the site's browser data removes them.
  
 ## Sharing a program with a QR code
  

@@ -66,10 +66,26 @@ main{width:min(100%,560px);margin:0 auto;padding:24px 20px calc(34px + env(safe-
 .fld.mu>span{color:var(--muted)}
 .fld.full .step{padding:4px 5px}
 .fld.full .step input{font-size:20px}
-button.add{width:100%;margin:2px 0 14px;background:transparent;border:1px dashed #465244;
- color:var(--muted);font-size:13px;font-weight:750;padding:15px;border-radius:14px;transition:.15s}
-button.add:active{background:#ffffff08}
+button.add{width:100%;min-height:52px;margin:2px 0 14px;padding:14px 16px;
+ background:#293820;border:1px solid #6f8b49;border-radius:14px;color:var(--lime);
+ font-size:16px;font-weight:800;transition:background .15s,border-color .15s,transform .15s}
+@media(hover:hover){button.add:hover{background:#34482a;border-color:var(--lime)}}
+button.add:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+button.add:active{background:#34482a;transform:scale(.985)}
 #sharebox{text-align:center}
+#library summary{cursor:pointer;color:var(--text);font-weight:750;font-size:15px}
+#library form{margin-top:16px}
+#library label{margin-bottom:6px}
+.library-row{display:flex;align-items:stretch;gap:8px}
+#library input,.library-row button{border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+ background:var(--panel-2);color:var(--text);min-height:44px}
+#library input,.load-workout{flex:1;min-width:0}
+#library .save-workout{color:var(--lime);font-weight:750}
+#workouts{display:grid;gap:6px;list-style:none;padding:0;margin:12px 0 0}
+#workouts:empty,#library-status:empty{display:none}
+.load-workout{text-align:start;overflow-wrap:anywhere}
+#library .delete-workout{color:var(--muted)}
+#library-status{margin-bottom:0}
 #qr{background:#fff;border-radius:12px;padding:10px;max-width:260px;margin:0 auto}
 #qr svg{display:block;max-width:100%;height:auto;margin:0 auto}
 #copy{width:100%;background:var(--panel-2);border:1px solid #465244;color:var(--lime);
@@ -224,6 +240,18 @@ body.done .flag{animation:flagpop .5s ease 2}
   <div class="sum" id="msg" style="margin-top:-8px"></div>
   <div class="hero"><span class="duration-label" data-i18n="totalDuration">TOTAL DURATION</span><div><div class="tot" id="tot">0:00</div><div class="sum" id="meta" style="margin:4px 0 0"></div></div></div>
   <div class="strip" id="strip"></div>
+  <details class="card" id="library">
+    <summary data-i18n="savedWorkouts">Saved workouts</summary>
+    <form id="save-workout">
+      <label for="workout-name" data-i18n="workoutName">Workout name</label>
+      <div class="library-row">
+        <input id="workout-name" type="text" required maxlength="80">
+        <button class="save-workout" type="submit" data-i18n="saveWorkout">Save</button>
+      </div>
+    </form>
+    <ul id="workouts"></ul>
+    <p id="library-status" class="sum" role="status"></p>
+  </details>
   <div class="card">
     <div class="set"><div class="fld mu"><span data-i18n="prepSeconds">Get ready (s)</span><div class="step"><button type="button" data-d="-5">−</button><input id="prep" type="number" min="0" inputmode="numeric" value="5"><button type="button" data-d="5">+</button></div></div><div class="fld re"><span data-i18n="restSeconds">Break (s)</span><div class="step"><button type="button" data-d="-15">−</button><input id="rest" type="number" min="0" inputmode="numeric" value="60"><button type="button" data-d="15">+</button></div></div></div>
     </div>
@@ -281,6 +309,20 @@ const translations={
     positionHint:"Tap a position label to flip it between high and low.",
     addRound:"+ Add round",
     shareWorkout:"Share workout",
+    savedWorkouts:"Saved workouts",
+    workoutName:"Workout name",
+    saveWorkout:"Save",
+    deleteWorkout:"Delete",
+    loadNamed:name=>`Load “${name}”`,
+    deleteNamed:name=>`Delete “${name}”`,
+    confirmDelete:name=>`Delete “${name}” from this browser?`,
+    confirmReplace:name=>`Replace “${name}” with the current workout?`,
+    savedNamed:name=>`Saved “${name}” in this browser.`,
+    loadedNamed:name=>`Loaded “${name}”.`,
+    deletedNamed:name=>`Deleted “${name}”.`,
+    storageError:"Couldn’t access saved workouts in this browser.",
+    invalidWorkout:"This saved workout could not be loaded.",
+    enterName:"Enter a workout name.",
     start:"Start",
     session:"SPIN SESSION",
     roundLabel:"ROUND",
@@ -324,6 +366,20 @@ const translations={
     positionHint:"Πάτησε την ετικέτα για εναλλαγή μεταξύ όρθιας και καθιστής θέσης.",
     addRound:"+ Προσθήκη γύρου",
     shareWorkout:"Κοινοποίηση προπόνησης",
+    savedWorkouts:"Αποθηκευμένες προπονήσεις",
+    workoutName:"Όνομα προπόνησης",
+    saveWorkout:"Αποθήκευση",
+    deleteWorkout:"Διαγραφή",
+    loadNamed:name=>`Άνοιγμα προπόνησης «${name}»`,
+    deleteNamed:name=>`Διαγραφή προπόνησης «${name}»`,
+    confirmDelete:name=>`Να διαγραφεί η προπόνηση «${name}» από αυτό το πρόγραμμα περιήγησης;`,
+    confirmReplace:name=>`Να αντικατασταθεί η «${name}» με την τρέχουσα προπόνηση;`,
+    savedNamed:name=>`Η προπόνηση «${name}» αποθηκεύτηκε σε αυτό το πρόγραμμα περιήγησης.`,
+    loadedNamed:name=>`Άνοιξε η προπόνηση «${name}».`,
+    deletedNamed:name=>`Η προπόνηση «${name}» διαγράφηκε.`,
+    storageError:"Δεν ήταν δυνατή η πρόσβαση στις αποθηκευμένες προπονήσεις.",
+    invalidWorkout:"Δεν ήταν δυνατό το άνοιγμα αυτής της προπόνησης.",
+    enterName:"Γράψε ένα όνομα για την προπόνηση.",
     start:"Έναρξη",
     session:"ΠΡΟΠΟΝΗΣΗ SPIN",
     roundLabel:"ΓΥΡΟΣ",
@@ -412,12 +468,93 @@ function decode(t){
   const rounds=[];for(let i=2;i<n.length;i+=w){if(w===3)rounds.push({t1:n[i],p1:1,t2:n[i+1],p2:0,reps:n[i+2]});else{if(n[i+1]>1||n[i+3]>1)return null;rounds.push({t1:n[i],p1:n[i+1],t2:n[i+2],p2:n[i+3],reps:n[i+4]})}}
   return {prep:n[0],rest:n[1],rounds};
 }
-function applyCode(t,note){
-  const c=decode(t);if(!c)return false;
-  cfg=c;save();
+function loadWorkout(workout){
+  cfg=workout;save();
   $("#prep").value=cfg.prep;$("#rest").value=cfg.rest;renderRows();renderSum();
+}
+function applyCode(code,note){
+  const workout=decode(code);if(!workout)return false;
+  loadWorkout(workout);
+  $("#workout-name").value="";
+  $("#library-status").textContent="";
   $("#msg").textContent=note;return true;
 }
+
+const workoutPrefix=KEY+".workout.";
+const nameInput=$("#workout-name");
+const libraryStatus=$("#library-status");
+function validSnapshot(workout){
+  const count=value=>Number.isInteger(value)&&value>=0;
+  const position=value=>value===0||value===1;
+  return workout&&count(workout.prep)&&count(workout.rest)&&Array.isArray(workout.rounds)&&
+    workout.rounds.length>0&&workout.rounds.every(round=>round&&count(round.t1)&&count(round.t2)&&
+      count(round.reps)&&position(round.p1)&&position(round.p2));
+}
+function openNamedWorkout(name){
+  let raw;
+  try{raw=localStorage.getItem(workoutPrefix+name)}
+  catch{libraryStatus.textContent=t.storageError;return}
+  let workout;
+  try{workout=JSON.parse(raw)}catch{}
+  if(!validSnapshot(workout)){libraryStatus.textContent=t.invalidWorkout;return}
+  loadWorkout(workout);
+  nameInput.value=name;
+  $("#msg").textContent="";
+  libraryStatus.textContent=t.loadedNamed(name);
+}
+function deleteNamedWorkout(name){
+  if(!window.confirm(t.confirmDelete(name)))return;
+  try{localStorage.removeItem(workoutPrefix+name)}
+  catch{libraryStatus.textContent=t.storageError;return}
+  if(nameInput.value===name)nameInput.value="";
+  libraryStatus.textContent=t.deletedNamed(name);
+  renderLibrary();
+  nameInput.focus();
+}
+function renderLibrary(){
+  const names=[];
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);
+      if(key?.startsWith(workoutPrefix))names.push(key.slice(workoutPrefix.length));
+    }
+  }catch{libraryStatus.textContent=t.storageError;return}
+  const list=$("#workouts");
+  list.replaceChildren();
+  for(const name of names.sort((a,b)=>a.localeCompare(b,language))){
+    const row=document.createElement("li");
+    row.className="library-row";
+    const open=document.createElement("button");
+    open.className="load-workout";
+    open.textContent=name;
+    open.setAttribute("aria-label",t.loadNamed(name));
+    open.onclick=()=>openNamedWorkout(name);
+    const remove=document.createElement("button");
+    remove.className="delete-workout";
+    remove.textContent=t.deleteWorkout;
+    remove.setAttribute("aria-label",t.deleteNamed(name));
+    remove.onclick=()=>deleteNamedWorkout(name);
+    row.append(open,remove);
+    list.append(row);
+  }
+}
+$("#save-workout").onsubmit=event=>{
+  event.preventDefault();
+  const name=nameInput.value.trim().normalize("NFC");
+  if(!name){libraryStatus.textContent=t.enterName;nameInput.focus();return}
+  const key=workoutPrefix+name;
+  try{
+    if(localStorage.getItem(key)!==null&&!window.confirm(t.confirmReplace(name)))return;
+    localStorage.setItem(key,JSON.stringify(cfg));
+  }catch{libraryStatus.textContent=t.storageError;return}
+  nameInput.value=name;
+  libraryStatus.textContent=t.savedNamed(name);
+  renderLibrary();
+};
+renderLibrary();
+window.addEventListener("storage",event=>{
+  if(event.key===null||event.key.startsWith(workoutPrefix))renderLibrary();
+});
 function updateShare(){
   const code=encode(),url=BASE+"#"+code;
   try{const q=qrcode(0,"M");q.addData(url);q.make();$("#qr").innerHTML=q.createSvgTag(4,2)}catch(e){$("#qr").textContent=t.qrUnavailable}
